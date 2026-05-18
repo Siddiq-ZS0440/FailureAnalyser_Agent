@@ -25,12 +25,23 @@ jobs:
 
       - name: Install Dependencies
         run: |
+          pip install pytest pytest-html || true
           pip install -r requirements.txt || true
           npm install || true
           npx playwright install --with-deps || true
 
       - name: Run Python File
         run: python app1.py
+
+      - name: Run Python Tests
+        run: pytest app1.py --html=report.html --self-contained-html || true
+
+      - name: Upload HTML Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-html-report
+          path: report.html
 
       - name: Run Playwright Tests
         run: npx playwright test || true
